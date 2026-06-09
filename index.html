@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ORIONIS - Cosmic Mining</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
+        body { background: radial-gradient(circle at center, #0c0c28 0%, #020205 100%); color: #ffffff; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: 100vh; overflow: hidden; padding: 15px; position: relative; }
+        
+        /* YENİ ÜST PANEL VE AYARLAR BUTONU */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 400px; padding: 0 5px; margin-top: 5px; flex-shrink: 0; }
+        .game-title { font-size: 24px; font-weight: 800; letter-spacing: 5px; color: #00ffcc; text-shadow: 0 0 15px rgba(0, 255, 204, 0.6); text-transform: uppercase; }
+        .settings-btn { font-size: 20px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; }
+        .settings-btn:hover { background: rgba(0, 255, 204, 0.1); border-color: #00ffcc; transform: rotate(45deg); }
+
+        .header { text-align: center; width: 100%; flex-shrink: 0; margin-top: 2px; }
+        .league-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #ffcc00; text-shadow: 0 0 10px rgba(255, 204, 0, 0.4); margin-top: 5px; display: inline-block; background: rgba(255, 204, 0, 0.05); padding: 4px 12px; border-radius: 12px; border: 1px solid rgba(255, 204, 0, 0.15); }
+        .league-progress-bg { width: 140px; height: 4px; background: rgba(255, 255, 255, 0.05); margin: 6px auto 0 auto; border-radius: 2px; overflow: hidden; }
+        .league-progress-fill { height: 100%; width: 0%; background: #ffcc00; box-shadow: 0 0 8px #ffcc00; transition: width 0.3s ease; }
+
+        .balance-container { margin-top: 8px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(0, 255, 204, 0.15); padding: 10px 30px; border-radius: 24px; display: inline-block; backdrop-filter: blur(15px); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); }
+        .balance { font-size: 34px; font-weight: 800; color: #ffffff; text-shadow: 0 0 20px rgba(255, 255, 255, 0.4); }
+        .stat-text { font-size: 11px; color: #8a8ab0; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 2px; }
+        .passive-income-text { font-size: 13px; color: #00ffcc; margin-top: 4px; font-weight: 600; }
+        
+        .click-area { display: flex; align-items: center; justify-content: center; position: relative; width: 100%; max-width: 220px; height: 220px; perspective: 1000px; flex-grow: 1; margin-top: 5px; }
+        .asteroid-wrapper { width: 85%; height: 85%; position: relative; transform-style: preserve-3d; transition: transform 0.1s ease; }
+        
+        .asteroid { width: 100%; height: 100%; border-radius: 53% 47% 55% 45% / 48% 52% 48% 52%; cursor: pointer; position: relative; border: 1px solid rgba(255, 255, 255, 0.1); animation: slowRotate 20s linear infinite; transition: all 0.5s ease; }
+        .asteroid.skin-default { background: radial-gradient(circle at 30% 30%, rgba(0, 255, 204, 0.15) 0%, transparent 50%), radial-gradient(circle at 35% 25%, #4b4b6b 0%, #232336 40%, #11111a 80%, #08080f 100%); box-shadow: 0 0 50px rgba(0, 255, 204, 0.2), inset 15px 15px 30px rgba(255,255,255,0.05), inset -20px -20px 40px rgba(0,0,0,0.8); }
+        .asteroid.skin-plasma { background: radial-gradient(circle at 30% 30%, rgba(255, 0, 128, 0.4) 0%, transparent 60%), radial-gradient(circle at 35% 25%, #800080 0%, #3a005c 40%, #1a002a 80%, #0a0015 100%); box-shadow: 0 0 50px rgba(255, 0, 128, 0.5), inset 15px 15px 30px rgba(255,255,255,0.1), inset -20px -20px 40px rgba(0,0,0,0.9); border-color: rgba(255, 0, 128, 0.3); }
+        .asteroid.skin-diamond { background: radial-gradient(circle at 30% 30%, rgba(0, 238, 255, 0.5) 0%, transparent 60%), radial-gradient(circle at 35% 25%, #0099ff 0%, #0044cc 40%, #002266 80%, #000b26 100%); box-shadow: 0 0 60px rgba(0, 238, 255, 0.6), inset 15px 15px 30px rgba(255,255,255,0.2), inset -20px -20px 40px rgba(0,0,0,0.9); border-color: rgba(0, 238, 255, 0.4); }
+
+        .asteroid::before { content: ''; position: absolute; top: 25%; left: 30%; width: 22px; height: 16px; background: rgba(0,0,0,0.4); border-radius: 50%; box-shadow: inset 2px 2px 5px rgba(0,0,0,0.8); }
+        .asteroid::after { content: ''; position: absolute; bottom: 30%; right: 25%; width: 30px; height: 22px; background: rgba(0,0,0,0.5); border-radius: 50%; box-shadow: inset 3px 3px 6px rgba(0,0,0,0.8); }
+        .asteroid.no-energy { filter: grayscale(1) brightness(0.3); opacity: 0.5; cursor: not-allowed; animation: none; }
+
+        .energy-container { width: 100%; max-width: 360px; margin: 6px 0; flex-shrink: 0; }
+        .energy-text-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: #8a8ab0; margin-bottom: 4px; padding: 0 5px; }
+        .energy-label { display: flex; align-items: center; gap: 5px; color: #ffcc00; }
+        .energy-bar-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; overflow: hidden; }
+        .energy-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff9900 0%, #ffcc00 50%, #00ffcc 100%); border-radius: 10px; transition: width 0.1s linear; }
+
+        .bottom-container { width: 100%; max-width: 400px; background: rgba(10, 10, 26, 0.85); border: 1px solid rgba(0, 255, 204, 0.1); border-radius: 28px; padding: 14px; backdrop-filter: blur(20px); box-shadow: 0 -10px 30px rgba(0,0,0,0.5); margin-bottom: 5px; flex-shrink: 0; }
+        
+        .tab-buttons { display: flex; gap: 4px; margin-bottom: 12px; }
+        .tab-btn { flex: 1; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); padding: 10px 2px; border-radius: 12px; color: #8a8ab0; font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: all 0.2s ease; }
+        .tab-btn.active { background: rgba(0, 255, 204, 0.1); border-color: rgba(0, 255, 204, 0.3); color: #ffffff; text-shadow: 0 0 10px rgba(0, 255, 204, 0.5); }
+        
+        .tab-content { display: none; max-height: 155px; overflow-y: auto; padding-right: 3px; }
+        .tab-content.active { display: flex; flex-direction: column; gap: 8px; }
+        
+        .card { background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 16px; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.25s ease; }
+        .card:hover:not(.done):not(.no-hover) { background: rgba(0, 255, 204, 0.04); border-color: rgba(0, 255, 204, 0.25); transform: translateY(-1px); }
+        .card.done { opacity: 0.5; cursor: default; border-color: rgba(255, 255, 255, 0.1); }
+        .card.no-hover { cursor: default; }
+        
+        .card-info { display: flex; flex-direction: column; }
+        .card-name { font-size: 14px; font-weight: 600; color: #ffffff; }
+        .card-desc { font-size: 11px; color: #8a8ab0; margin-top: 2px; }
+        
+        .cost-tag { background: linear-gradient(135deg, #00ffcc 0%, #00b3ff 100%); color: #030308; padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: 12px; text-align: center; min-width: 75px; }
+        .cost-tag.claim { background: linear-gradient(135deg, #ffcc00 0%, #ff6600 100%); color: #ffffff; font-weight: 800; }
+        .cost-tag.equipped { background: rgba(0, 255, 204, 0.2); border: 1px solid #00ffcc; color: #00ffcc; font-weight: 700; }
+        .done-tag { background: rgba(255, 255, 255, 0.1); color: #8a8ab0; padding: 8px 14px; border-radius: 12px; font-weight: 600; font-size: 12px; text-align: center; min-width: 75px; }
+
+        .daily-section { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px; padding: 10px; margin-bottom: 3px; }
+        .daily-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .daily-title { font-size: 12px; font-weight: 700; color: #00ffcc; text-transform: uppercase; }
+        .daily-timer { font-size: 11px; color: #ffcc00; font-weight: 600; }
+        .daily-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+        .daily-box { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 6px 2px; text-align: center; cursor: pointer; }
+        .daily-box.active-claim { background: linear-gradient(135deg, #00ffcc 0%, #00b3ff 100%); border-color: #00ffcc; color: #030308; font-weight: 700; animation: pulseGlow 1.5s infinite ease-in-out; }
+        .daily-box.active-claim .day-reward { color: #030308; }
+        .daily-box.claimed { background: rgba(0, 255, 204, 0.1); border-color: rgba(0, 255, 204, 0.3); opacity: 0.6; cursor: default; }
+        .daily-box.claimed .day-reward { color: #00ffcc; }
+        .daily-box.locked { opacity: 0.3; cursor: not-allowed; }
+        .day-num { font-size: 10px; font-weight: 600; text-transform: uppercase; display: block; }
+        .day-reward { font-size: 9px; margin-top: 1px; color: #8a8ab0; font-weight: bold; display: block; }
+
+        .invite-btn-main { background: linear-gradient(135deg, #00ffcc 0%, #00b3ff 100%); color: #030308; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; padding: 12px; border-radius: 16px; border: none; width: 100%; cursor: pointer; }
+        .friend-list-title { font-size: 11px; color: #8a8ab0; text-transform: uppercase; margin: 4px 0 2px 2px; }
+        .friend-crypto-reward { color: #00ffcc; font-weight: 600; font-size: 13px; }
+
+        /* 🛠️ YENİ SETTINGS MODAL (AYARLAR) STİLLERİ */
+        .modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(2, 2, 5, 0.85); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 100; opacity: 0; transition: opacity 0.3s ease; }
+        .modal-overlay.open { display: flex; opacity: 1; }
+        .modal-card { background: #0c0c28; border: 1px solid rgba(0, 255, 204, 0.3); border-radius: 24px; padding: 24px; width: 85%; max-width: 320px; box-shadow: 0 0 30px rgba(0, 255, 204, 0.2); text-align: center; transform: scale(0.8); transition: transform 0.3s ease; }
+        .modal-overlay.open .modal-card { transform: scale(1); }
+        .modal-title { font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: #00ffcc; margin-bottom: 20px; }
+        .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); margin-bottom: 20px; }
+        .setting-label { font-size: 14px; font-weight: 600; }
+        
+        /* Şık Toggle Switch Butonu */
+        .switch { position: relative; display: inline-block; width: 46px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(255,255,255,0.1); transition: .3s; border-radius: 34px; border: 1px solid rgba(255,255,255,0.1); }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: #00ffcc; box-shadow: 0 0 10px rgba(0, 255, 204, 0.5); }
+        input:checked + .slider:before { transform: translateX(20px); background-color: #020205; }
+
+        .modal-close-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: white; font-weight: 600; font-size: 13px; padding: 10px 24px; border-radius: 12px; cursor: pointer; transition: 0.2s; width: 100%; }
+        .modal-close-btn:hover { background: #ff3366; border-color: #ff3366; }
+
+        .tab-content::-webkit-scrollbar { width: 4px; }
+        .tab-content::-webkit-scrollbar-thumb { background: rgba(0, 255, 204, 0.2); border-radius: 4px; }
+
+        .floating-text { position: absolute; color: #00ffcc; font-weight: 900; font-size: 26px; pointer-events: none; animation: floatUp 0.5s ease-out forwards; text-shadow: 0 0 12px rgba(0, 255, 204, 0.9); z-index: 10; }
+        .floating-text.no-en-text { color: #ff3366; text-shadow: 0 0 12px rgba(255, 51, 102, 0.9); font-size: 20px; }
+        .sparkle { position: absolute; width: 6px; height: 6px; background: #00ffcc; border-radius: 50%; pointer-events: none; box-shadow: 0 0 8px #00ffcc; animation: explode 0.4s ease-out forwards; z-index: 9; }
+        @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(0.8); } 100% { opacity: 0; transform: translateY(-90px) scale(0.9); } }
+        @keyframes explode { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--mx), var(--my)) scale(0); opacity: 0; } }
+        @keyframes slowRotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="game-title">Orionis</div>
+        <div class="settings-btn" id="openSettingsBtn">⚙️</div>
+    </div>
+
+    <div class="header">
+        <div class="league-badge" id="leagueNameDisplay">Bronze Miner ☄️</div>
+        <div class="league-progress-bg">
+            <div class="league-progress-fill" id="leagueProgressFill"></div>
+        </div>
+
+        <div class="balance-container">
+            <div class="balance" id="coinCount">0</div>
+            <div class="stat-text">Cosmic Matter</div>
+            <div class="passive-income-text">+$<span id="passiveRate">0</span> / sec</div>
+        </div>
+    </div>
+
+    <div class="click-area">
+        <div class="asteroid-wrapper" id="asteroidWrapper">
+            <div class="asteroid skin-default" id="asteroidBtn"></div>
+        </div>
+    </div>
+
+    <div class="energy-container">
+        <div class="energy-text-row">
+            <span class="energy-label">⚡ Energy</span>
+            <span><span id="energyText">1000</span> / 1000</span>
+        </div>
+        <div class="energy-bar-bg">
+            <div class="energy-bar-fill" id="energyFill"></div>
+        </div>
+    </div>
+
+    <div class="bottom-container">
+        
+        <div class="tab-buttons">
+            <button class="tab-btn active" id="btn-upgrades" onclick="openTab('upgrades')">Upgrades</button>
+            <button class="tab-btn" id="btn-tasks" onclick="openTab('tasks')">Tasks</button>
+            <button class="tab-btn" id="btn-friends" onclick="openTab('friends')">Friends</button>
+            <button class="tab-btn" id="btn-skins" onclick="openTab('skins')">Skins</button>
+        </div>
+        
+        <div id="upgradesTab" class="tab-content active">
+            <div class="card" id="upgradeBtn">
+                <div class="card-info">
+                    <div class="card-name">Plasma Drill</div>
+                    <div class="card-desc" id="drillLevelText">Level 1 (+1 per tap)</div>
+                </div>
+                <div class="cost-tag" id="upgradeCostText">100</div>
+            </div>
+            <div class="card" id="droneBtn">
+                <div class="card-info">
+                    <div class="card-name">Mining Drone</div>
+                    <div class="card-desc" id="droneLevelText">Level 0 (Autopilot: Off)</div>
+                </div>
+                <div class="cost-tag" id="droneCostText">250</div>
+            </div>
+        </div>
+        
+        <div id="tasksTab" class="tab-content">
+            <div class="daily-section">
+                <div class="daily-header-row">
+                    <div class="daily-title">📅 Daily Rewards</div>
+                    <div class="daily-timer" id="dailyTimerText">Ready to Claim</div>
+                </div>
+                <div class="daily-grid" id="dailyGridContainer"></div>
+            </div>
+            <div class="card" id="taskTgBtn" onclick="handleTask('tg', 'https://t.me/telegram')">
+                <div class="card-info">
+                    <div class="card-name">Join Telegram</div>
+                    <div class="card-desc">+10,000 Cosmic Matter</div>
+                </div>
+                <div class="cost-tag" id="taskTgStatus">Join</div>
+            </div>
+            <div class="card" id="taskXBtn" onclick="handleTask('x', 'https://x.com')">
+                <div class="card-info">
+                    <div class="card-name">Follow on X</div>
+                    <div class="card-desc">+10,000 Cosmic Matter</div>
+                </div>
+                <div class="cost-tag" id="taskXStatus">Follow</div>
+            </div>
+        </div>
+
+        <div id="friendsTab" class="tab-content">
+            <button class="invite-btn-main" onclick="inviteFriendAction()">✨ Invite a Friend</button>
+            <div class="friend-list-title">Your Squad</div>
+            <div id="friendListContainer" style="display: flex; flex-direction: column; gap: 8px; width: 100%;"></div>
+        </div>
+
+        <div id="skinsTab" class="tab-content">
+            <div class="card" onclick="selectSkin('default')">
+                <div class="card-info">
+                    <div class="card-name">Default Core</div>
+                    <div class="card-desc">Standard spatial rock</div>
+                </div>
+                <div class="cost-tag" id="skinBtn-default">Equip</div>
+            </div>
+            <div class="card" onclick="selectSkin('plasma')">
+                <div class="card-info">
+                    <div class="card-name">Plasma Nebula</div>
+                    <div class="card-desc">Glowing purple energy</div>
+                </div>
+                <div class="cost-tag" id="skinBtn-plasma">50,000</div>
+            </div>
+            <div class="card" onclick="selectSkin('diamond')">
+                <div class="card-info">
+                    <div class="card-name">Cosmic Diamond</div>
+                    <div class="card-desc">Pure turquoise crystal core</div>
+                </div>
+                <div class="cost-tag" id="skinBtn-diamond">200,000</div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-card">
+            <div class="modal-title">Settings</div>
+            <div class="setting-row">
+                <div class="setting-label">Sound Effects (SFX)</div>
+                <label class="switch">
+                    <input type="checkbox" id="sfxToggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <button class="modal-close-btn" id="closeSettingsBtn">Close</button>
+        </div>
+    </div>
+
+    <script>
+        let coins = parseInt(localStorage.getItem('orionis_coins')) || 0;
+        let clickPower = parseInt(localStorage.getItem('orionis_clickPower')) || 1;
+        let upgradeCost = parseInt(localStorage.getItem('orionis_upgradeCost')) || 100;
+        let drillLevel = parseInt(localStorage.getItem('orionis_drillLevel')) || 1;
+        let passiveIncome = parseInt(localStorage.getItem('orionis_passiveIncome')) || 0;
+        let droneCost = parseInt(localStorage.getItem('orionis_droneCost')) || 250;
+        let droneLevel = parseInt(localStorage.getItem('orionis_droneLevel')) || 0;
+        
+        let taskTgState = localStorage.getItem('orionis_taskTgState') || 'none';
+        let taskXState = localStorage.getItem('orionis_taskXState') || 'none';
+
+        let energy = parseInt(localStorage.getItem('orionis_energy')) || 1000;
+        const maxEnergy = 1000;
+        const energyCostPerClick = 10;
+        let invitedCount = parseInt(localStorage.getItem('orionis_invitedCount')) || 0;
+
+        let currentDayStreak = parseInt(localStorage.getItem('orionis_dailyStreak')) || 1;
+        let lastClaimTime = parseInt(localStorage.getItem('orionis_lastClaimTime')) || 0;
+        const dailyRewardsArray = [1000, 5000, 15000, 30000, 50000, 75000, 150000];
+
+        let equippedSkin = localStorage.getItem('orionis_equippedSkin') || 'default';
+        let ownedSkins = JSON.parse(localStorage.getItem('orionis_ownedSkins')) || ['default'];
+        const skinPrices = { default: 0, plasma: 50000, diamond: 200000 };
+
+        // 🔊 Ses Efekt Hafızası (Açık/Kapalı)
+        let sfxEnabled = localStorage.getItem('orionis_sfxEnabled') !== 'false'; 
+
+        // Element Tanımlamaları
+        const coinCountEl = document.getElementById('coinCount');
+        const asteroidBtn = document.getElementById('asteroidBtn');
+        const asteroidWrapper = document.getElementById('asteroidWrapper');
+        const upgradeBtn = document.getElementById('upgradeBtn');
+        const drillLevelText = document.getElementById('drillLevelText');
+        const upgradeCostText = document.getElementById('upgradeCostText');
+        const clickArea = document.querySelector('.click-area');
+        const droneBtn = document.getElementById('droneBtn');
+        const droneLevelText = document.getElementById('droneLevelText');
+        const droneCostText = document.getElementById('droneCostText');
+        const passiveRateEl = document.getElementById('passiveRate');
+        const taskTgBtn = document.getElementById('taskTgBtn');
+        const taskTgStatus = document.getElementById('taskTgStatus');
+        const taskXBtn = document.getElementById('taskXBtn');
+        const taskXStatus = document.getElementById('taskXStatus');
+        const energyTextEl = document.getElementById('energyText');
+        const energyFillEl = document.getElementById('energyFill');
+        const friendListContainer = document.getElementById('friendListContainer');
+        const dailyTimerText = document.getElementById('dailyTimerText');
+        const dailyGridContainer = document.getElementById('dailyGridContainer');
+        const leagueNameDisplay = document.getElementById('leagueNameDisplay');
+        const leagueProgressFill = document.getElementById('leagueProgressFill');
+
+        // Ayarlar Elementleri
+        const settingsModal = document.getElementById('settingsModal');
+        const openSettingsBtn = document.getElementById('openSettingsBtn');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const sfxToggle = document.getElementById('sfxToggle');
+
+        // Ses Ayarını Switch'e yükle
+        sfxToggle.checked = sfxEnabled;
+
+        updateUI();
+        renderFriends();
+        renderDailyGrid();
+        applyCurrentSkinClass();
+
+        // 🔊 SENTETİK SES MOTORU (Web Audio API)
+        function playLaserSound() {
+            if (!sfxEnabled) return;
+            try {
+                // Her tık için dinamik sanal ses işlemcisi yarat
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                // Uzay lazeri efekti için frekansı hızlıca aşağı kaydır
+                oscillator.type = 'sine'; 
+                oscillator.frequency.setValueAtTime(580, audioCtx.currentTime); 
+                oscillator.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.12);
+
+                // Sesi hızlıca kısıp bitir (patlama/klik hissi)
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.12);
+            } catch(e) { console.log("Ses motoru başlatılamadı:", e); }
+        }
+
+        // Tıklama Olayı
+        asteroidBtn.addEventListener('click', (e) => {
+            if (energy >= energyCostPerClick) {
+                energy -= energyCostPerClick;
+                coins += clickPower;
+                saveGame();
+                coinCountEl.textContent = coins.toLocaleString();
+                updateEnergyUI();
+                checkAndRenderLeague();
+                playLaserSound(); // Ses efektini tetikle!
+                createFloatingText(e, `+${clickPower}`, false);
+                createSparkles(e);
+                apply3DEffect(e);
+            } else {
+                createFloatingText(e, "Low Energy!", true);
+            }
+        });
+
+        // ⚙️ AYARLAR PENCERESİ TETİKLEYİCİLERİ
+        openSettingsBtn.addEventListener('click', () => {
+            settingsModal.classList.add('open');
+        });
+
+        closeSettingsBtn.addEventListener('click', () => {
+            settingsModal.classList.remove('open');
+        });
+
+        sfxToggle.addEventListener('change', (e) => {
+            sfxEnabled = e.target.checked;
+            localStorage.setItem('orionis_sfxEnabled', sfxEnabled);
+            if(sfxEnabled) playLaserSound(); // Test etmek için ufak bir ses çıkar
+        });
+
+        function selectSkin(skinId) {
+            if (ownedSkins.includes(skinId)) {
+                equippedSkin = skinId;
+                localStorage.setItem('orionis_equippedSkin', equippedSkin);
+                applyCurrentSkinClass();
+                updateUI();
+            } else {
+                const price = skinPrices[skinId];
+                if (coins >= price) {
+                    coins -= price; ownedSkins.push(skinId); equippedSkin = skinId;
+                    localStorage.setItem('orionis_ownedSkins', JSON.stringify(ownedSkins));
+                    localStorage.setItem('orionis_equippedSkin', equippedSkin);
+                    applyCurrentSkinClass(); saveGame(); updateUI();
+                    alert(`Yeni görünüm başarıyla satın alındı ve kuşanıldı! 🪐`);
+                } else { alert(`Yetersiz bakiye! Bu görünüm için ${price.toLocaleString()} Cosmic Matter gerekiyor.`); }
+            }
+        }
+
+        function applyCurrentSkinClass() {
+            asteroidBtn.className = "asteroid";
+            asteroidBtn.classList.add(`skin-${equippedSkin}`);
+        }
+
+        function checkAndRenderLeague() {
+            let leagueName = "Bronze Miner ☄️"; let currentLeagueMin = 0; let nextLeagueMax = 5000; let color = "#ffcc00";
+            if (coins <= 5000) { leagueName = "Bronze Miner ☄️"; currentLeagueMin = 0; nextLeagueMax = 5000; color = "#cd7f32"; } 
+            else if (coins > 5000 && coins <= 25000) { leagueName = "Silver Voyager 🛰️"; currentLeagueMin = 5000; nextLeagueMax = 25000; color = "#c0c0c0"; } 
+            else if (coins > 25000 && coins <= 100000) { leagueName = "Gold Astronaut 🚀"; currentLeagueMin = 25000; nextLeagueMax = 100000; color = "#ffd700"; } 
+            else if (coins > 100000 && coins <= 500000) { leagueName = "Platinum Captain 🛸"; currentLeagueMin = 100000; nextLeagueMax = 500000; color = "#e5e4e2"; } 
+            else { leagueName = "Cosmic Emperor 👑"; currentLeagueMin = 500000; nextLeagueMax = 500000; color = "#00ffcc"; }
+
+            leagueNameDisplay.textContent = leagueName; leagueNameDisplay.style.color = color; leagueNameDisplay.style.borderColor = color + "44";
+            let pct = nextLeagueMax !== currentLeagueMin ? ((coins - currentLeagueMin) / (nextLeagueMax - currentLeagueMin)) * 100 : 100;
+            pct = Math.min(100, Math.max(0, pct));
+            leagueProgressFill.style.width = `${pct}%`; leagueProgressFill.style.background = color; leagueProgressFill.style.boxShadow = `0 0 8px ${color}`;
+        }
+
+        function apply3DEffect(e) {
+            const rect = asteroidBtn.getBoundingClientRect();
+            const x = e.clientX - rect.left - (rect.width / 2); const y = e.clientY - rect.top - (rect.height / 2);
+            const rotateX = -(y / rect.height) * 20; const rotateY = (x / rect.width) * 20;
+            asteroidWrapper.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(0.95)`;
+            setTimeout(() => { asteroidWrapper.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)'; }, 100);
+        }
+
+        function createSparkles(e) {
+            const rect = clickArea.getBoundingClientRect();
+            const clickX = e.clientX - rect.left; const clickY = e.clientY - rect.top;
+            for (let i = 0; i < 6; i++) {
+                const sparkle = document.createElement('div'); sparkle.className = 'sparkle';
+                const moveX = (Math.random() - 0.5) * 120; const moveY = (Math.random() - 0.5) * 120;
+                sparkle.style.setProperty('--mx', `${moveX}px`); sparkle.style.setProperty('--my', `${moveY}px`);
+                sparkle.style.left = `${clickX}px`; sparkle.style.top = `${clickY}px`;
+                clickArea.appendChild(sparkle); setTimeout(() => { sparkle.remove(); }, 400);
+            }
+        }
+
+        upgradeBtn.addEventListener('click', () => {
+            if (coins >= upgradeCost) { coins -= upgradeCost; drillLevel += 1; clickPower += 1; upgradeCost = Math.floor(upgradeCost * 2.2); saveGame(); updateUI(); }
+        });
+
+        droneBtn.addEventListener('click', () => {
+            if (coins >= droneCost) { coins -= droneCost; droneLevel += 1; passiveIncome += 1; droneCost = Math.floor(droneCost * 2.5); saveGame(); updateUI(); }
+        });
+
+        setInterval(() => {
+            let changes = false;
+            if (passiveIncome > 0) { coins += passiveIncome; coinCountEl.textContent = coins.toLocaleString(); checkAndRenderLeague(); changes = true; }
+            if (energy < maxEnergy) { energy = Math.min(maxEnergy, energy + 3); updateEnergyUI(); changes = true; }
+            updateDailyTimer(); if (changes) { saveGame(); }
+        }, 1000);
+
+        function openTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            document.getElementById('btn-' + tabName).classList.add('active');
+        }
+        
+        function handleTask(taskName, url) {
+            const reward = 10000; let currentState = taskName === 'tg' ? taskTgState : taskXState;
+            if (currentState === 'none') {
+                window.open(url, '_blank');
+                if (taskName === 'tg') { taskTgState = 'clicked'; localStorage.setItem('orionis_taskTgState', 'clicked'); }
+                else { taskXState = 'clicked'; localStorage.setItem('orionis_taskXState', 'clicked'); }
+                updateUI();
+            } else if (currentState === 'clicked') {
+                coins += reward;
+                if (taskName === 'tg') { taskTgState = 'done'; localStorage.setItem('orionis_taskTgState', 'done'); }
+                else { taskXState = 'done'; localStorage.setItem('orionis_taskXState', 'done'); }
+                saveGame(); updateUI(); checkAndRenderLeague(); alert(`Harika! +${reward.toLocaleString()} Cosmic Matter kazandın!`);
+            }
+        }
+
+        function renderDailyGrid() {
+            dailyGridContainer.innerHTML = ''; const now = Date.now(); const isReadyToClaim = lastClaimTime === 0 || (now - lastClaimTime) >= 86400000;
+            for (let i = 1; i <= 7; i++) {
+                const box = document.createElement('div');
+                if (i < currentDayStreak) { box.className = 'daily-box claimed'; } 
+                else if (i === currentDayStreak) {
+                    if (isReadyToClaim) { box.className = 'daily-box active-claim'; box.onclick = () => claimDailyReward(); } 
+                    else { box.className = 'daily-box claimed'; }
+                } else { box.className = 'daily-box locked'; }
+                box.innerHTML = `<span class="day-num">Day ${i}</span><span class="day-reward">+${(dailyRewardsArray[i-1]).toLocaleString()}</span>`;
+                dailyGridContainer.appendChild(box);
+            }
+        }
+
+        function claimDailyReward() {
+            const now = Date.now(); if (lastClaimTime !== 0 && (now - lastClaimTime) < 86400000) return;
+            if (lastClaimTime !== 0 && (now - lastClaimTime) > 172800000) { currentDayStreak = 1; }
+            coins += dailyRewardsArray[currentDayStreak - 1]; lastClaimTime = now; currentDayStreak = currentDayStreak >= 7 ? 1 : currentDayStreak + 1;
+            localStorage.setItem('orionis_dailyStreak', currentDayStreak); localStorage.setItem('orionis_lastClaimTime', lastClaimTime);
+            saveGame(); updateUI(); checkAndRenderLeague(); renderDailyGrid();
+        }
+
+        function updateDailyTimer() {
+            if (lastClaimTime === 0) { dailyTimerText.textContent = "Ready to Claim"; dailyTimerText.style.color = "#00ffcc"; return; }
+            const timeLeft = 86400000 - (Date.now() - lastClaimTime);
+            if (timeLeft <= 0) {
+                dailyTimerText.textContent = "Ready to Claim"; dailyTimerText.style.color = "#00ffcc";
+                if(document.querySelector('.daily-box.active-claim') === null) renderDailyGrid();
+            } else {
+                const hours = Math.floor(timeLeft / 3600000); const minutes = Math.floor((timeLeft % 3600000) / 60000); const seconds = Math.floor((timeLeft % 60000) / 1000);
+                dailyTimerText.textContent = `Next claim in: ${hours<10?"0"+hours:hours}:${minutes<10?"0"+minutes:minutes}:${seconds<10?"0"+seconds:seconds}`; dailyTimerText.style.color = "#ffcc00";
+            }
+        }
+
+        function inviteFriendAction() {
+            navigator.clipboard.writeText("https://t.me/OrionisGameBot?start=ref123").then(() => {
+                if (invitedCount < 5) {
+                    invitedCount++; coins += 25000; localStorage.setItem('orionis_invitedCount', invitedCount);
+                    saveGame(); updateUI(); checkAndRenderLeague(); renderFriends();
+                    alert("Test Modu: Bir arkadaşınız katıldı ve +25,000 Puan kazandınız!");
+                }
+            });
+        }
+
+        function renderFriends() {
+            friendListContainer.innerHTML = ''; if (invitedCount === 0) { friendListContainer.innerHTML = `<div style="text-align:center; color:#8a8ab0; font-size:12px; margin-top:15px;">No friends invited yet.</div>`; return; }
+            const sampleNames = ["CryptoRover 🚀", "Cosmic_Miner 🌌", "NovaStrike 💫", "StarLord_Web3 🛸", "NebulaX 💎"];
+            for (let i = 0; i < invitedCount; i++) {
+                const card = document.createElement('div'); card.className = 'card no-hover';
+                card.innerHTML = `<div class="card-info"><div class="card-name">${sampleNames[i]}</div><div class="card-desc">Active Miner</div></div><div class="friend-crypto-reward">+25,000</div>`;
+                friendListContainer.appendChild(card);
+            }
+        }
+
+        function saveGame() {
+            localStorage.setItem('orionis_coins', coins); localStorage.setItem('orionis_clickPower', clickPower);
+            localStorage.setItem('orionis_upgradeCost', upgradeCost); localStorage.setItem('orionis_drillLevel', drillLevel);
+            localStorage.setItem('orionis_passiveIncome', passiveIncome); localStorage.setItem('orionis_droneCost', droneCost);
+            localStorage.setItem('orionis_droneLevel', droneLevel); localStorage.setItem('orionis_energy', energy);
+        }
+
+        function updateUI() {
+            coinCountEl.textContent = coins.toLocaleString();
+            drillLevelText.textContent = `Level ${drillLevel} (+${clickPower} per tap)`;
+            upgradeCostText.textContent = upgradeCost.toLocaleString();
+            droneLevelText.textContent = droneLevel > 0 ? `Level ${droneLevel} (+${passiveIncome} matter/sec)` : `Level 0 (Autopilot: Off)`;
+            droneCostText.textContent = droneCost.toLocaleString();
+            passiveRateEl.textContent = passiveIncome.toLocaleString();
+            updateEnergyUI(); checkAndRenderLeague();
+
+            if (taskTgState === 'clicked') { taskTgStatus.textContent = 'Claim'; taskTgStatus.className = 'cost-tag claim'; }
+            else if (taskTgState === 'done') { taskTgBtn.classList.add('done'); taskTgStatus.textContent = 'Done'; taskTgStatus.className = 'done-tag'; }
+            if (taskXState === 'clicked') { taskXStatus.textContent = 'Claim'; taskXStatus.className = 'cost-tag claim'; }
+            else if (taskXState === 'done') { taskXBtn.classList.add('done'); taskXStatus.textContent = 'Done'; taskXStatus.className = 'done-tag'; }
+
+            ['default', 'plasma', 'diamond'].forEach(id => {
+                const btn = document.getElementById(`skinBtn-${id}`);
+                if (!btn) return;
+                if (equippedSkin === id) { btn.textContent = "Equipped"; btn.className = "cost-tag equipped"; } 
+                else if (ownedSkins.includes(id)) { btn.textContent = "Equip"; btn.className = "cost-tag claim"; } 
+                else { btn.textContent = skinPrices[id].toLocaleString(); btn.className = "cost-tag"; }
+            });
+        }
+
+        function updateEnergyUI() {
+            energyTextEl.textContent = energy; energyFillEl.style.width = `${(energy / maxEnergy) * 100}%`;
+            if (energy < energyCostPerClick) { asteroidBtn.classList.add('no-energy'); } else { asteroidBtn.classList.remove('no-energy'); }
+        }
+
+        function createFloatingText(e, content, isNoEnergy) {
+            const text = document.createElement('div'); text.className = isNoEnergy ? 'floating-text no-en-text' : 'floating-text';
+            text.textContent = content; const rect = clickArea.getBoundingClientRect();
+            text.style.left = `${e.clientX - rect.left - 10}px`; text.style.top = `${e.clientY - rect.top - 20}px`;
+            clickArea.appendChild(text); setTimeout(() => { text.remove(); }, 500);
+        }
+    </script>
+</body>
+</html>
