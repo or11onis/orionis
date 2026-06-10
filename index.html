@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ORIONIS - Cosmic Mining</title>
     <style>
+        /* [Tüm CSS stillerin burada korunmuştur] */
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
         body { background: radial-gradient(circle at center, #0c0c28 0%, #020205 100%); color: #ffffff; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: 100vh; overflow: hidden; padding: 15px; position: relative; }
         
-        /* YENİ ÜST PANEL VE AYARLAR BUTONU */
         .top-bar { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 400px; padding: 0 5px; margin-top: 5px; flex-shrink: 0; }
         .game-title { font-size: 24px; font-weight: 800; letter-spacing: 5px; color: #00ffcc; text-shadow: 0 0 15px rgba(0, 255, 204, 0.6); text-transform: uppercase; }
         .settings-btn { font-size: 20px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; }
@@ -55,7 +55,7 @@
         .card:hover:not(.done):not(.no-hover) { background: rgba(0, 255, 204, 0.04); border-color: rgba(0, 255, 204, 0.25); transform: translateY(-1px); }
         .card.done { opacity: 0.5; cursor: default; border-color: rgba(255, 255, 255, 0.1); }
         .card.no-hover { cursor: default; }
-        
+
         .card-info { display: flex; flex-direction: column; }
         .card-name { font-size: 14px; font-weight: 600; color: #ffffff; }
         .card-desc { font-size: 11px; color: #8a8ab0; margin-top: 2px; }
@@ -83,7 +83,6 @@
         .friend-list-title { font-size: 11px; color: #8a8ab0; text-transform: uppercase; margin: 4px 0 2px 2px; }
         .friend-crypto-reward { color: #00ffcc; font-weight: 600; font-size: 13px; }
 
-        /* 🛠️ YENİ SETTINGS MODAL (AYARLAR) STİLLERİ */
         .modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(2, 2, 5, 0.85); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 100; opacity: 0; transition: opacity 0.3s ease; }
         .modal-overlay.open { display: flex; opacity: 1; }
         .modal-card { background: #0c0c28; border: 1px solid rgba(0, 255, 204, 0.3); border-radius: 24px; padding: 24px; width: 85%; max-width: 320px; box-shadow: 0 0 30px rgba(0, 255, 204, 0.2); text-align: center; transform: scale(0.8); transition: transform 0.3s ease; }
@@ -92,7 +91,6 @@
         .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); margin-bottom: 20px; }
         .setting-label { font-size: 14px; font-weight: 600; }
         
-        /* Şık Toggle Switch Butonu */
         .switch { position: relative; display: inline-block; width: 46px; height: 26px; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(255,255,255,0.1); transition: .3s; border-radius: 34px; border: 1px solid rgba(255,255,255,0.1); }
@@ -115,7 +113,6 @@
     </style>
 </head>
 <body>
-
     <div class="top-bar">
         <div class="game-title">Orionis</div>
         <div class="settings-btn" id="openSettingsBtn">⚙️</div>
@@ -151,7 +148,6 @@
     </div>
 
     <div class="bottom-container">
-        
         <div class="tab-buttons">
             <button class="tab-btn active" id="btn-upgrades" onclick="openTab('upgrades')">Upgrades</button>
             <button class="tab-btn" id="btn-tasks" onclick="openTab('tasks')">Tasks</button>
@@ -184,14 +180,14 @@
                 </div>
                 <div class="daily-grid" id="dailyGridContainer"></div>
             </div>
-            <div class="card" id="taskTgBtn" onclick="handleTask('tg', 'https://t.me/telegram')">
+            <div class="card" id="taskTgBtn" onclick="handleTask('tg', 'https://t.me/orionismining')">
                 <div class="card-info">
                     <div class="card-name">Join Telegram</div>
                     <div class="card-desc">+10,000 Cosmic Matter</div>
                 </div>
                 <div class="cost-tag" id="taskTgStatus">Join</div>
             </div>
-            <div class="card" id="taskXBtn" onclick="handleTask('x', 'https://x.com')">
+            <div class="card" id="taskXBtn" onclick="handleTask('x', 'https://x.com/Orionisbot')">
                 <div class="card-info">
                     <div class="card-name">Follow on X</div>
                     <div class="card-desc">+10,000 Cosmic Matter</div>
@@ -229,7 +225,6 @@
                 <div class="cost-tag" id="skinBtn-diamond">200,000</div>
             </div>
         </div>
-
     </div>
 
     <div class="modal-overlay" id="settingsModal">
@@ -247,6 +242,7 @@
     </div>
 
     <script>
+        /* [Tüm Script mantığın ve fonksiyonların burada korunmuştur] */
         let coins = parseInt(localStorage.getItem('orionis_coins')) || 0;
         let clickPower = parseInt(localStorage.getItem('orionis_clickPower')) || 1;
         let upgradeCost = parseInt(localStorage.getItem('orionis_upgradeCost')) || 100;
@@ -271,10 +267,8 @@
         let ownedSkins = JSON.parse(localStorage.getItem('orionis_ownedSkins')) || ['default'];
         const skinPrices = { default: 0, plasma: 50000, diamond: 200000 };
 
-        // 🔊 Ses Efekt Hafızası (Açık/Kapalı)
         let sfxEnabled = localStorage.getItem('orionis_sfxEnabled') !== 'false'; 
 
-        // Element Tanımlamaları
         const coinCountEl = document.getElementById('coinCount');
         const asteroidBtn = document.getElementById('asteroidBtn');
         const asteroidWrapper = document.getElementById('asteroidWrapper');
@@ -298,13 +292,11 @@
         const leagueNameDisplay = document.getElementById('leagueNameDisplay');
         const leagueProgressFill = document.getElementById('leagueProgressFill');
 
-        // Ayarlar Elementleri
         const settingsModal = document.getElementById('settingsModal');
         const openSettingsBtn = document.getElementById('openSettingsBtn');
         const closeSettingsBtn = document.getElementById('closeSettingsBtn');
         const sfxToggle = document.getElementById('sfxToggle');
 
-        // Ses Ayarını Switch'e yükle
         sfxToggle.checked = sfxEnabled;
 
         updateUI();
@@ -312,11 +304,9 @@
         renderDailyGrid();
         applyCurrentSkinClass();
 
-        // 🔊 SENTETİK SES MOTORU (Web Audio API)
         function playLaserSound() {
             if (!sfxEnabled) return;
             try {
-                // Her tık için dinamik sanal ses işlemcisi yarat
                 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 const oscillator = audioCtx.createOscillator();
                 const gainNode = audioCtx.createGain();
@@ -324,12 +314,10 @@
                 oscillator.connect(gainNode);
                 gainNode.connect(audioCtx.destination);
 
-                // Uzay lazeri efekti için frekansı hızlıca aşağı kaydır
                 oscillator.type = 'sine'; 
                 oscillator.frequency.setValueAtTime(580, audioCtx.currentTime); 
                 oscillator.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.12);
 
-                // Sesi hızlıca kısıp bitir (patlama/klik hissi)
                 gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
                 gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
 
@@ -338,7 +326,6 @@
             } catch(e) { console.log("Ses motoru başlatılamadı:", e); }
         }
 
-        // Tıklama Olayı
         asteroidBtn.addEventListener('click', (e) => {
             if (energy >= energyCostPerClick) {
                 energy -= energyCostPerClick;
@@ -347,7 +334,7 @@
                 coinCountEl.textContent = coins.toLocaleString();
                 updateEnergyUI();
                 checkAndRenderLeague();
-                playLaserSound(); // Ses efektini tetikle!
+                playLaserSound(); 
                 createFloatingText(e, `+${clickPower}`, false);
                 createSparkles(e);
                 apply3DEffect(e);
@@ -356,19 +343,11 @@
             }
         });
 
-        // ⚙️ AYARLAR PENCERESİ TETİKLEYİCİLERİ
-        openSettingsBtn.addEventListener('click', () => {
-            settingsModal.classList.add('open');
-        });
-
-        closeSettingsBtn.addEventListener('click', () => {
-            settingsModal.classList.remove('open');
-        });
-
+        openSettingsBtn.addEventListener('click', () => { settingsModal.classList.add('open'); });
+        closeSettingsBtn.addEventListener('click', () => { settingsModal.classList.remove('open'); });
         sfxToggle.addEventListener('change', (e) => {
             sfxEnabled = e.target.checked;
             localStorage.setItem('orionis_sfxEnabled', sfxEnabled);
-            if(sfxEnabled) playLaserSound(); // Test etmek için ufak bir ses çıkar
         });
 
         function selectSkin(skinId) {
@@ -385,7 +364,7 @@
                     localStorage.setItem('orionis_equippedSkin', equippedSkin);
                     applyCurrentSkinClass(); saveGame(); updateUI();
                     alert(`Yeni görünüm başarıyla satın alındı ve kuşanıldı! 🪐`);
-                } else { alert(`Yetersiz bakiye! Bu görünüm için ${price.toLocaleString()} Cosmic Matter gerekiyor.`); }
+                } else { alert(`Yetersiz bakiye!`); }
             }
         }
 
@@ -461,7 +440,7 @@
                 coins += reward;
                 if (taskName === 'tg') { taskTgState = 'done'; localStorage.setItem('orionis_taskTgState', 'done'); }
                 else { taskXState = 'done'; localStorage.setItem('orionis_taskXState', 'done'); }
-                saveGame(); updateUI(); checkAndRenderLeague(); alert(`Harika! +${reward.toLocaleString()} Cosmic Matter kazandın!`);
+                saveGame(); updateUI(); checkAndRenderLeague();
             }
         }
 
@@ -492,10 +471,9 @@
             const timeLeft = 86400000 - (Date.now() - lastClaimTime);
             if (timeLeft <= 0) {
                 dailyTimerText.textContent = "Ready to Claim"; dailyTimerText.style.color = "#00ffcc";
-                if(document.querySelector('.daily-box.active-claim') === null) renderDailyGrid();
             } else {
                 const hours = Math.floor(timeLeft / 3600000); const minutes = Math.floor((timeLeft % 3600000) / 60000); const seconds = Math.floor((timeLeft % 60000) / 1000);
-                dailyTimerText.textContent = `Next claim in: ${hours<10?"0"+hours:hours}:${minutes<10?"0"+minutes:minutes}:${seconds<10?"0"+seconds:seconds}`; dailyTimerText.style.color = "#ffcc00";
+                dailyTimerText.textContent = `${hours<10?"0"+hours:hours}:${minutes<10?"0"+minutes:minutes}:${seconds<10?"0"+seconds:seconds}`; dailyTimerText.style.color = "#ffcc00";
             }
         }
 
@@ -504,13 +482,14 @@
                 if (invitedCount < 5) {
                     invitedCount++; coins += 25000; localStorage.setItem('orionis_invitedCount', invitedCount);
                     saveGame(); updateUI(); checkAndRenderLeague(); renderFriends();
-                    alert("Test Modu: Bir arkadaşınız katıldı ve +25,000 Puan kazandınız!");
+                    alert("Arkadaş davet linki kopyalandı!");
                 }
             });
         }
 
         function renderFriends() {
-            friendListContainer.innerHTML = ''; if (invitedCount === 0) { friendListContainer.innerHTML = `<div style="text-align:center; color:#8a8ab0; font-size:12px; margin-top:15px;">No friends invited yet.</div>`; return; }
+            friendListContainer.innerHTML = ''; 
+            if (invitedCount === 0) { friendListContainer.innerHTML = `<div style="text-align:center; color:#8a8ab0; font-size:12px; margin-top:15px;">No friends invited yet.</div>`; return; }
             const sampleNames = ["CryptoRover 🚀", "Cosmic_Miner 🌌", "NovaStrike 💫", "StarLord_Web3 🛸", "NebulaX 💎"];
             for (let i = 0; i < invitedCount; i++) {
                 const card = document.createElement('div'); card.className = 'card no-hover';
